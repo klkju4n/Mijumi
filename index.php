@@ -1,148 +1,113 @@
 <?php
+declare(strict_types=1);
+
 session_start();
 
-$error = "";
-$success = isset($_GET["saved"]) ? "Los cambios se guardaron correctamente." : "";
+$mensaje = "";
+$integrantes = [];
+$conexion = null;
+
+function escapar(string $valor): string
+{
+    return htmlspecialchars($valor, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
+}
+
+function inicialNombre(string $nombre): string
+{
+    preg_match("/^./us", $nombre, $coincidencia);
+    return strtoupper($coincidencia[0] ?? "?");
+}
 
 try {
-    require __DIR__ . "/conexion.php";
+    $rutaConfig = __DIR__ . "/config.php";
+    if (!is_file($rutaConfig)) {
+        throw new RuntimeException("Falta config.php. Sube ese archivo junto con index.php.");
+    }
 
-    $initialMembers = [
-        "Juan Alberto Virgen Lopez",
-        "Milena Adylen Hernandez Torres",
-    ];
+    $config = require $rutaConfig;
+    if (
+        !is_array($config)
+        || !isset($config["host"], $config["user"], $config["database"], $config["port"])
+        || !array_key_exists("password", $config)
+        || !is_string($config["host"])
+        || !is_string($config["user"])
+        || !is_string($config["password"])
+        || !is_string($config["database"])
+        || !is_numeric($config["port"])
+        || $config["host"] === ""
+        || $config["user"] === ""
+        || $config["database"] === ""
+        || $config["user"] === "TU_USUARIO_DE_MYSQL"
+        || $config["password"] === "TU_CONTRASENA_DE_MYSQL"
+    ) {
+        throw new RuntimeException("Completa los datos de conexión en config.php antes de usar la página.");
+    }
 
-    $db->query(
-        "CREATE TABLE IF NOT EXISTS integrantes (
-            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            nombre VARCHAR(120) NOT NULL,
-            orden INT NOT NULL DEFAULT 0
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $conexion = new mysqli(
+        $config["host"],
+        $config["user"],
+        $config["password"],
+        $config["database"],
+        (int) $config["port"]
     );
-
-    $columns = $db->query("SHOW COLUMNS FROM integrantes")->fetch_all(MYSQLI_ASSOC);
-    $hasOrderColumn = false;
-    foreach ($columns as $column) {
-        if ($column["Field"] === "orden") {
-            $hasOrderColumn = true;
-        }
-        if ($column["Field"] === "nombre" && strtolower($column["Type"]) !== "varchar(120)") {
-            $db->query("ALTER TABLE integrantes MODIFY nombre VARCHAR(120) NOT NULL");
-        }
-    }
-
-    if (!$hasOrderColumn) {
-        $db->query("ALTER TABLE integrantes ADD COLUMN orden INT NOT NULL DEFAULT 0");
-        $db->query("UPDATE integrantes SET orden = id + 2");
-
-        $findMember = $db->prepare("SELECT id FROM integrantes WHERE nombre = ? LIMIT 1");
-        $updateOrder = $db->prepare("UPDATE integrantes SET orden = ? WHERE id = ?");
-        $insertMember = $db->prepare("INSERT INTO integrantes (nombre, orden) VALUES (?, ?)");
-        foreach ($initialMembers as $order => $name) {
-            $findMember->bind_param("s", $name);
-            $findMember->execute();
-            $existingMember = $findMember->get_result()->fetch_assoc();
-            if ($existingMember) {
-                $memberId = (int) $existingMember["id"];
-                $updateOrder->bind_param("ii", $order, $memberId);
-                $updateOrder->execute();
-            } else {
-                $insertMember->bind_param("si", $name, $order);
-                $insertMember->execute();
-            }
-        }
-        $findMember->close();
-        $updateOrder->close();
-        $insertMember->close();
-    }
-
-    $countResult = $db->query("SELECT COUNT(*) AS total FROM integrantes");
-    $count = (int) $countResult->fetch_assoc()["total"];
-    if ($count === 0) {
-        $insert = $db->prepare("INSERT INTO integrantes (nombre, orden) VALUES (?, ?)");
-        foreach ($initialMembers as $order => $name) {
-            $insert->bind_param("si", $name, $order);
-            $insert->execute();
-        }
-        $insert->close();
-    }
+    $conexion->set_charset("utf8mb4");
 
     if (empty($_SESSION["csrf_token"])) {
         $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
     }
 
     if ($_SERVER["REQUEST_METHOD"] === "POST") {
-        $submittedToken = $_POST["csrf_token"] ?? "";
-        if (!is_string($submittedToken) || !hash_equals($_SESSION["csrf_token"], $submittedToken)) {
-            throw new RuntimeException("La sesión del formulario venció. Recarga la página e inténtalo de nuevo.");
+        $token = $_POST["csrf_token"] ?? "";
+        if (!is_string($token) || !hash_equals($_SESSION["csrf_token"], $token)) {
+            throw new RuntimeException("El formulario venció. Recarga la página e inténtalo de nuevo.");
         }
 
-        $action = $_POST["action"] ?? "";
-        if ($action === "save") {
-            $names = $_POST["names"] ?? null;
-            if (!is_array($names) || count($names) === 0) {
-                throw new RuntimeException("No se recibieron nombres para guardar.");
-            }
-
-            $db->begin_transaction();
-            try {
-                $update = $db->prepare("UPDATE integrantes SET nombre = ? WHERE id = ?");
-                foreach ($names as $id => $name) {
-                    if (!ctype_digit((string) $id) || !is_string($name)) {
-                        throw new RuntimeException("Los datos recibidos no son válidos.");
-                    }
-                    $name = trim($name);
-                    if (!preg_match("/^.{1,120}$/us", $name)) {
-                        throw new RuntimeException("Cada nombre debe tener entre 1 y 120 caracteres.");
-                    }
-                    $memberId = (int) $id;
-                    $update->bind_param("si", $name, $memberId);
-                    $update->execute();
-                    if ($update->affected_rows === 0 && $update->warning_count > 0) {
-                        throw new RuntimeException("No se pudo guardar uno de los nombres.");
-                    }
-                }
-                $update->close();
-                $db->commit();
-            } catch (Throwable $exception) {
-                $db->rollback();
-                throw $exception;
-            }
-        } elseif ($action === "add") {
-            $name = $_POST["new_name"] ?? "";
-            if (!is_string($name)) {
-                throw new RuntimeException("El nombre recibido no es válido.");
-            }
-            $name = trim($name);
-            if (!preg_match("/^.{1,120}$/us", $name)) {
-                throw new RuntimeException("El nombre debe tener entre 1 y 120 caracteres.");
-            }
-
-            $orderResult = $db->query("SELECT COALESCE(MAX(orden), -1) + 1 AS next_order FROM integrantes");
-            $order = (int) $orderResult->fetch_assoc()["next_order"];
-            $insert = $db->prepare("INSERT INTO integrantes (nombre, orden) VALUES (?, ?)");
-            $insert->bind_param("si", $name, $order);
-            $insert->execute();
-            $insert->close();
-        } else {
-            throw new RuntimeException("La acción solicitada no es válida.");
+        $nombreEnviado = $_POST["nombre"] ?? "";
+        if (!is_string($nombreEnviado)) {
+            throw new RuntimeException("El nombre enviado no es válido.");
         }
 
-        header("Location: index.php?saved=1");
+        $nombre = trim($nombreEnviado);
+        if (!preg_match("/^.{1,120}$/us", $nombre)) {
+            throw new RuntimeException("Escribe el nombre del integrante (máximo 120 caracteres).");
+        }
+
+        $insertar = $conexion->prepare(
+            "INSERT INTO integrantes (name, create_time) VALUES (?, NOW())"
+        );
+        $insertar->bind_param("s", $nombre);
+        $insertar->execute();
+        $insertar->close();
+
+        header("Location: index.php");
         exit;
     }
 
-    $members = $db->query("SELECT id, nombre FROM integrantes ORDER BY orden, id")->fetch_all(MYSQLI_ASSOC);
-} catch (Throwable $exception) {
-    $error = $exception instanceof mysqli_sql_exception
-        ? "No se pudo conectar o consultar MySQL. Comprueba que XAMPP esté activo, que MySQL use el puerto 3308 y que exista la base de datos MyTeam."
-        : $exception->getMessage();
-    $members = [];
-}
-
-function escapeHtml(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
+    $integrantes = $conexion->query(
+        "SELECT id, name AS nombre
+         FROM integrantes
+         WHERE name IS NOT NULL AND TRIM(name) <> ''
+         ORDER BY create_time, id"
+    )->fetch_all(MYSQLI_ASSOC);
+} catch (mysqli_sql_exception $exception) {
+    error_log("Error MySQL de Paginaya ({$exception->getCode()}): {$exception->getMessage()}");
+    $codigo = (int) $exception->getCode();
+    if ($codigo === 1045) {
+        $mensaje = "MySQL rechazó el usuario o la contraseña (1045), o ese usuario no puede conectarse desde este servidor.";
+    } elseif ($codigo === 1044) {
+        $mensaje = "El usuario de MySQL no tiene acceso a la base de datos indicada (1044).";
+    } elseif ($codigo === 1049) {
+        $mensaje = "No existe la base de datos indicada en config.php (1049).";
+    } elseif ($codigo === 2002 || $codigo === 2003) {
+        $mensaje = "No se alcanza MySQL en el host o puerto indicado (2002/2003). Revisa que MySQL esté activo y accesible.";
+    } elseif ($codigo === 1142 || $codigo === 1143 || $codigo === 1227) {
+        $mensaje = "El usuario sí llegó a MySQL, pero no tiene permisos suficientes para la operación requerida ($codigo).";
+    } else {
+        $mensaje = "Ocurrió un error de MySQL ($codigo). Revisa el registro de errores del servidor.";
+    }
+} catch (RuntimeException $exception) {
+    $mensaje = $exception->getMessage();
 }
 ?>
 <!DOCTYPE html>
@@ -150,115 +115,284 @@ function escapeHtml(string $value): string
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mi equipo mijumi</title>
+    <meta name="theme-color" content="#101b2d">
+    <title>Integrantes del equipo</title>
     <style>
-        body {
-            margin: 0;
-            padding: 32px 16px;
-            text-align: center;
-            font-family: Arial, sans-serif;
-            background-color: #0a3161;
-            color: white;
+        :root {
+            color-scheme: light;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: #17243a;
+            background: #f3f6fb;
         }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            padding: 48px 20px;
+            background:
+                radial-gradient(ellipse at 12% 0%, #dfeaff 0, transparent 38%),
+                #f3f6fb;
+        }
+
         main {
-            width: min(100%, 560px);
+            width: min(100%, 760px);
             margin: 0 auto;
         }
-        .member-list {
+
+        .encabezado {
+            margin-bottom: 26px;
+        }
+
+        .etiqueta {
+            margin: 0 0 10px;
+            color: #526785;
+            font-size: 0.76rem;
+            font-weight: 750;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            color: #101b2d;
+            font-size: clamp(2rem, 5vw, 3rem);
+            letter-spacing: -0.045em;
+        }
+
+        .subtitulo {
+            margin: 10px 0 0;
+            color: #61718a;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .panel {
+            overflow: hidden;
+            border: 1px solid #e5eaf2;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 18px 50px rgb(23 36 58 / 8%);
+        }
+
+        .formulario {
+            padding: 24px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .formulario label {
+            display: block;
+            margin-bottom: 9px;
+            color: #263650;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .fila-formulario {
+            display: flex;
+            gap: 12px;
+        }
+
+        input {
+            width: 100%;
+            min-width: 0;
+            padding: 13px 15px;
+            border: 1px solid #d5deeb;
+            border-radius: 10px;
+            outline: none;
+            color: #17243a;
+            font: inherit;
+            transition: border-color 150ms ease, box-shadow 150ms ease;
+        }
+
+        input:focus {
+            border-color: #376ce5;
+            box-shadow: 0 0 0 3px rgb(55 108 229 / 14%);
+        }
+
+        button {
+            flex: 0 0 auto;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 10px;
+            background: #2458d3;
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            transition: background 150ms ease, transform 150ms ease;
+        }
+
+        button:hover {
+            background: #1948b7;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:focus-visible {
+            outline: 3px solid #91adff;
+            outline-offset: 3px;
+        }
+
+        .mensaje {
+            margin: 0;
+            padding: 13px 16px;
+            border-bottom: 1px solid #f3d9d9;
+            background: #fff4f3;
+            color: #9c2924;
+            line-height: 1.5;
+        }
+
+        .lista-contenido {
+            padding: 23px 24px 25px;
+        }
+
+        .lista-titulo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            margin: 0;
+            color: #263650;
+            font-size: 1rem;
+        }
+
+        .contador {
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: #edf3ff;
+            color: #2458d3;
+            font-size: 0.8rem;
+            font-weight: 750;
+        }
+
+        .lista {
+            display: grid;
+            gap: 10px;
+            margin: 0;
             padding: 0;
             list-style: none;
         }
-        .member {
+
+        .integrante {
             display: flex;
-            gap: 10px;
-            margin: 12px 0;
+            align-items: center;
+            gap: 12px;
+            min-height: 54px;
+            padding: 11px 14px;
+            border: 1px solid #edf0f5;
+            border-radius: 11px;
+            background: #fbfcfe;
+            color: #263650;
+            overflow-wrap: anywhere;
         }
-        input, button {
-            box-sizing: border-box;
-            padding: 11px 12px;
-            border: 0;
-            border-radius: 5px;
-            font: inherit;
+
+        .avatar {
+            display: grid;
+            flex: 0 0 32px;
+            width: 32px;
+            height: 32px;
+            place-items: center;
+            border-radius: 50%;
+            background: #e6edff;
+            color: #2458d3;
+            font-size: 0.8rem;
+            font-weight: 800;
         }
-        .member input {
-            flex: 1;
-            min-width: 0;
+
+        .vacio {
+            margin: 0;
+            padding: 20px;
+            border: 1px dashed #d5deeb;
+            border-radius: 11px;
+            color: #6a7890;
+            text-align: center;
         }
-        button {
-            color: #0a3161;
-            background: white;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        button:hover {
-            background: #e5eef8;
-        }
-        .add-form {
-            display: flex;
-            gap: 10px;
-            margin-top: 24px;
-        }
-        .add-form input {
-            flex: 1;
-            min-width: 0;
-        }
-        .message {
-            padding: 12px;
-            border-radius: 5px;
-            background: #e5eef8;
-            color: #123;
-        }
-        .error {
-            background: #ffe4e4;
-            color: #8a1111;
-        }
-        @media (max-width: 420px) {
-            .member, .add-form {
+
+        @media (max-width: 520px) {
+            body {
+                padding: 32px 15px;
+            }
+
+            .formulario,
+            .lista-contenido {
+                padding: 19px;
+            }
+
+            .fila-formulario {
                 flex-direction: column;
+            }
+
+            button {
+                min-height: 46px;
             }
         }
     </style>
 </head>
 <body>
-<main>
-    <h1>Mi equipo mijumi</h1>
-    <h2>Integrantes</h2>
+    <main>
+        <header class="encabezado">
+            <p class="etiqueta">Mi equipo</p>
+            <h1>Integrantes</h1>
+            <p class="subtitulo">Consulta y agrega a las personas que forman parte del equipo.</p>
+        </header>
 
-    <?php if ($success !== ""): ?>
-        <p class="message"><?= escapeHtml($success) ?></p>
-    <?php endif; ?>
-    <?php if ($error !== ""): ?>
-        <p class="message error"><?= escapeHtml($error) ?></p>
-    <?php endif; ?>
+        <section class="panel" aria-label="Administración de integrantes">
+            <?php if ($mensaje !== ""): ?>
+                <p class="mensaje" role="alert"><?= escapar($mensaje) ?></p>
+            <?php endif; ?>
 
-    <?php if ($error === ""): ?>
-        <form method="post">
-            <input type="hidden" name="csrf_token" value="<?= escapeHtml($_SESSION["csrf_token"]) ?>">
-            <input type="hidden" name="action" value="save">
-            <ul class="member-list">
-                <?php foreach ($members as $member): ?>
-                    <li class="member">
-                        <input
-                            type="text"
-                            name="names[<?= (int) $member["id"] ?>]"
-                            value="<?= escapeHtml($member["nombre"]) ?>"
-                            maxlength="120"
-                            aria-label="Nombre del integrante"
-                            required
-                        >
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-            <button type="submit">Guardar nombres</button>
-        </form>
+            <form class="formulario" method="post" action="index.php">
+                <label for="nombre">Agregar integrante</label>
+                <div class="fila-formulario">
+                    <input
+                        id="nombre"
+                        type="text"
+                        name="nombre"
+                        placeholder="Escribe su nombre completo"
+                        maxlength="120"
+                        autocomplete="name"
+                        required
+                    >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= escapar($_SESSION["csrf_token"] ?? "") ?>"
+                    >
+                    <button type="submit">Agregar</button>
+                </div>
+            </form>
 
-        <form method="post" class="add-form">
-            <input type="hidden" name="csrf_token" value="<?= escapeHtml($_SESSION["csrf_token"]) ?>">
-            <input type="hidden" name="action" value="add">
-            <input type="text" name="new_name" maxlength="120" placeholder="Nombre del nuevo integrante" required>
-            <button type="submit">Agregar integrante</button>
-        </form>
-    <?php endif; ?>
-</main>
+            <div class="lista-contenido">
+                <div class="lista-titulo">
+                    <h2>Personas registradas</h2>
+                    <span class="contador"><?= count($integrantes) ?> integrantes</span>
+                </div>
+
+                <?php if ($integrantes): ?>
+                    <ul class="lista">
+                        <?php foreach ($integrantes as $integrante): ?>
+                            <li class="integrante">
+                                <span class="avatar" aria-hidden="true"><?= escapar(inicialNombre($integrante["nombre"])) ?></span>
+                                <span><?= escapar($integrante["nombre"]) ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?>
+                    <p class="vacio">Todavía no hay integrantes registrados. Agrega el primero arriba.</p>
+                <?php endif; ?>
+            </div>
+        </section>
+    </main>
 </body>
 </html>
