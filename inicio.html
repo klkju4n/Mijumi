@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>inicio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous"></script>  
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body class="tienda-body">
+<nav class="navbar-tienda" aria-label="Navegación principal">
+    <a class="nav-marca" href="#inicio">CBTIS 272</a>
+    <div class="nav-enlaces">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#carrito">Carrito</a>
+    </div>
+    <div id="usuarioSesion" class="usuario-sesion" aria-live="polite"></div>
+    <button id="btnCerrarSesion" class="btn-cerrar-sesion" type="button">Cerrar sesión</button>
+</nav>
+
+<header id="inicio">
+    <h1><strong>CBTIS 272</strong></h1>
+    <h2><strong>¡Bienvenido a nuestra tienda de libros!</strong></h2>
+    <h2>"5to Semestre"</h2>
+</header>
+
+<div class="contenedor">
+
+    <h1 id="catalogo">Catálogo de Libros</h1>
+
+    <div class="libros">
+
+        <div class="libro">
+            <img src="c:\Users\2APV\Downloads\Temas de mate 2.gif" alt="Temas selectivos de matematicas 2">
+            <h3>Temas Selectivos de matematicas 2</h3>
+            <div class="precio">
+                $240</div>
+            <button onclick="agregar('Temas Selectivos de matematicas 2', 240)">Agregar al carrito</button>
+        </div>
+
+        <div class="libro">
+            <img src="c:\Users\2APV\Downloads\ingles 2.webp" alt="Boarding pass">
+            <h3>Ingles 5</h3>
+            <div class="precio">$240</div>
+            <button onclick="agregar('Ingles 5', 240)">Agregar al carrito</button>
+        </div>
+
+        <div class="libro">
+            <img src="c:\Users\2APV\Downloads\conciencia historia2.jpg" alt="Conciencia historica 2">
+            <h3>Conciencia histórica 2</h3>
+            <div class="precio">$240</div>
+            <button onclick="agregar('Conciencia histórica 2', 240)">Agregar al carrito</button>
+        </div>
+
+        <div class="libro">
+            <img src="c:\Users\2APV\Downloads\La energia 2.jpg" alt="La energia en los procesos de la vida diaria">
+            <h3>la energia en los procesos de la vida diaria</h3>
+            <div class="precio">$240</div>
+            <button onclick="agregar('La energia en los procesos de la vida diaria', 240   )">Agregar al carrito</button>
+        </div>
+
+        <div class="libro">
+            <img src="c:\Users\2APV\Downloads\aplicaciones_administracion.png" alt="La aplicaciones de la administracion ">
+            <h3>La aplicaciones de la administracion </h3>
+            <div class="precio">$240</div>
+            <button onclick="agregar('La aplicaciones de la administracion ', 240   )">Agregar al carrito</button>
+        </div>
+
+    </div>
+
+    <div class="carrito" id="carrito">
+        <h2> Mi carrito de compras</h2>
+        <ul id="lista"></ul>
+        <h3>Total: $<span id="total">0</span>.00</h3>
+        <button id="btnComprar" class="btn-comprar" type="button" disabled>Comprar</button>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 Libros | Sor Juana Inés de la Cruz "cbtis272"</p>
+</footer>
+
+<script>
+    const carrito = new Map();
+    const MAX_CANTIDAD_POR_LIBRO = 1;
+    const lista = document.getElementById("lista");
+    const totalElemento = document.getElementById("total");
+    const btnComprar = document.getElementById("btnComprar");
+    const btnCerrarSesion = document.getElementById("btnCerrarSesion");
+    const usuarioSesion = document.getElementById("usuarioSesion");
+
+    const especialidades = {
+        computacion: "Programación",
+        electronica: "Ventas",
+        mecanica: "Alimentos y Bebidas"
+    };
+
+    function cargarUsuarioActivo() {
+        const controlActivo = sessionStorage.getItem("Usuario Activo");
+
+        if (!controlActivo) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        try {
+            const usuarios = JSON.parse(localStorage.getItem("usuario") || "[]");
+            const usuario = usuarios.find(registro => registro.control === controlActivo);
+
+            if (!usuario) {
+                sessionStorage.removeItem("Usuario Activo");
+                window.location.href = "login.html";
+                return;
+            }
+
+            const nombreCompleto = [
+                usuario.nombre,
+                usuario.apellidoPaterno,
+                usuario.apellidoMaterno
+            ].filter(Boolean).join(" ");
+            const grupo = usuario.grupo ? `Grupo ${usuario.grupo}` : "Grupo no registrado";
+            const especialidad = especialidades[usuario.especialidad] || usuario.especialidad || "Especialidad no registrada";
+            const turnos = {
+                matutino: "Matutino",
+                vespertino: "Vespertino"
+            };
+            const turno = turnos[usuario.turno] || usuario.turno || "Turno no registrado";
+
+            const nombreElemento = document.createElement("strong");
+            nombreElemento.textContent = nombreCompleto;
+
+            const datosElemento = document.createElement("span");
+            datosElemento.textContent = `${grupo} · ${turno} · ${especialidad}`;
+
+            usuarioSesion.replaceChildren(nombreElemento, datosElemento);
+        } catch (error) {
+            console.error("No se pudieron cargar los datos de la sesión.", error);
+            usuarioSesion.textContent = "No fue posible cargar el perfil.";
+        }
+    }
+
+    cargarUsuarioActivo();
+
+    btnCerrarSesion.addEventListener("click", () => {
+        const confirmar = window.confirm("¿Realmente quieres cerrar la sesión?");
+        if (!confirmar) return;
+
+        sessionStorage.removeItem("Usuario Activo");
+        window.location.href = "login.html";
+    });
+
+    function agregar(nombre, precio) {
+        if (carrito.has(nombre)) {
+            window.alert("Solo puedes agregar un ejemplar de cada libro niñ@ de 5to 🎀");
+            return;
+        }
+
+        carrito.set(nombre, { precio, cantidad: 1 });
+        actualizarCarrito();
+    }
+
+    function cambiarCantidad(nombre, cambio) {
+        const producto = carrito.get(nombre);
+
+        if (!producto) return;
+        if (cambio > 0 && producto.cantidad >= MAX_CANTIDAD_POR_LIBRO) return;
+
+        producto.cantidad += cambio;
+
+        if (producto.cantidad <= 0) {
+            carrito.delete(nombre);
+        }
+
+        actualizarCarrito();
+    }
+
+    function eliminar(nombre) {
+        carrito.delete(nombre);
+        actualizarCarrito();
+    }
+
+    function actualizarCarrito() {
+        lista.replaceChildren();
+        let total = 0;
+
+        carrito.forEach((producto, nombre) => {
+            const subtotal = producto.precio * producto.cantidad;
+            total += subtotal;
+
+            const elemento = document.createElement("li");
+            elemento.className = "item-carrito";
+
+            const nombreElemento = document.createElement("span");
+            nombreElemento.className = "nombre-producto";
+            nombreElemento.textContent = nombre;
+
+            const controles = document.createElement("div");
+            controles.className = "controles-cantidad";
+
+            const botonMenos = document.createElement("button");
+            botonMenos.type = "button";
+            botonMenos.textContent = "−";
+            botonMenos.setAttribute("aria-label", `Reducir cantidad de ${nombre}`);
+            botonMenos.addEventListener("click", () => cambiarCantidad(nombre, -1));
+
+            const cantidad = document.createElement("span");
+            cantidad.className = "cantidad";
+            cantidad.textContent = producto.cantidad;
+
+            const botonMas = document.createElement("button");
+            botonMas.type = "button";
+            botonMas.textContent = "+";
+            botonMas.setAttribute("aria-label", `Aumentar cantidad de ${nombre}`);
+            botonMas.disabled = producto.cantidad >= MAX_CANTIDAD_POR_LIBRO;
+            botonMas.addEventListener("click", () => cambiarCantidad(nombre, 1));
+
+            const subtotalElemento = document.createElement("strong");
+            subtotalElemento.textContent = `$${subtotal}.00`;
+
+            const botonEliminar = document.createElement("button");
+            botonEliminar.type = "button";
+            botonEliminar.className = "btn-eliminar";
+            botonEliminar.textContent = "Eliminar";
+            botonEliminar.addEventListener("click", () => eliminar(nombre));
+
+            controles.append(botonMenos, cantidad, botonMas);
+            elemento.append(nombreElemento, controles, subtotalElemento, botonEliminar);
+            lista.appendChild(elemento);
+        });
+
+        if (carrito.size === 0) {
+            const vacio = document.createElement("li");
+            vacio.className = "carrito-vacio";
+            vacio.textContent = "Tu carrito está vacío.";
+            lista.appendChild(vacio);
+        }
+
+        totalElemento.textContent = total;
+        btnComprar.disabled = carrito.size === 0;
+    }
+
+    btnComprar.addEventListener("click", () => {
+        if (carrito.size === 0) return;
+
+        const total = totalElemento.textContent;
+        const confirmado = window.confirm(`¿Confirmar la compra por $${total}.00?`);
+
+        if (confirmado) {
+            carrito.clear();
+            actualizarCarrito();
+            window.alert("¡Compra realizada con éxito!");
+        }
+    });
+
+    actualizarCarrito();
+</script>
+
+</body>
+</html>

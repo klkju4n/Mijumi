@@ -1,0 +1,444 @@
+* {
+    box-sizing: border-box;
+}
+html {
+    font-size: 62.5%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Times New Roman', Times, serif;
+    background: linear-gradient(rgba(6, 70, 247, 0.25), rgba(255,255,255,0.25)),
+                url('c:/Users/2APV/Downloads/cbtis fondo.webp') center/cover no-repeat fixed;
+    padding: 20px;
+}
+
+.login-card,
+.auth-card {
+    width: min(100%, 420px);
+    background: #f8eaeaf7;
+    border-radius: 16px;
+    padding: 30px 25px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    border: 2px solid #bd1515;
+}
+
+.register-card {
+    width: min(100%, 700px);
+}
+
+.brand-header,
+.auth-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.brand-header h2,
+.auth-header h2 {
+    margin: 0;
+    color: #8c0d1d;
+    font-size: 2.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.brand-header p,
+.auth-header p {
+    margin: 8px 0 0;
+    color: #666;
+    font-size: 0.95rem;
+}
+
+#login-form,
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#login-form .mb-3 {
+    margin: 0;
+}
+
+.auth-form .row {
+    margin: 0;
+    gap: 14px 0;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #bbbbbb;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 1rem;
+    color: #222;
+}
+
+.form-control:focus,
+.form-select:focus {
+    outline: none;
+    border-color: #d31919;
+    box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.15);
+}
+
+.btn-login {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #a10d1a, #c91212);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.btn-login:hover {
+    opacity: 0.95;
+}
+
+#registroMensaje {
+    min-height: 22px;
+    margin-top: 14px;
+    text-align: center;
+    color: #8c0d1d;
+    font-weight: 600;
+}
+
+.registro,
+.auth-footer {
+    text-align: center;
+    margin-top: 22px;
+    border-top: 1px solid #e0d9c8;
+    padding-top: 16px;
+}
+
+.registro p,
+.auth-footer p {
+    margin: 0 0 12px;
+    color: #4d4d4d;
+    font-size: 0.95rem;
+}
+
+.auth-footer a {
+    color: #8c0d1d;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.btn-outline-success {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1.5px solid #e9b50b;
+    color: #8c0d1d;
+    background: #fff;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.btn-outline-success:hover {
+    background: #c9a227;
+    color: #fff;
+}
+.perfil {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    background: #f8eaeaf7;
+    border-radius: 16px;
+    padding: 30px 25px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    border: 2px solid #bd1515;
+}
+.perfil h3 {
+    text-align: center;
+    color: #8c0d1d;
+}
+
+body.tienda-body {
+    display: block;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: #e7e6e6;
+    color: #000000;
+}
+
+    .navbar-tienda {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 12px 25px;
+        background: #651010;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .navbar-tienda a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .nav-marca {
+        font-size: 20px;
+        margin-right: auto;
+    }
+
+    .nav-enlaces {
+        display: flex;
+        gap: 18px;
+    }
+
+    .nav-enlaces a:hover {
+        text-decoration: underline;
+    }
+
+    .usuario-sesion {
+        display: flex;
+        flex-direction: column;
+        max-width: 260px;
+        color: #fff;
+        font-size: 13px;
+        line-height: 1.25;
+        text-align: right;
+    }
+
+    .usuario-sesion strong {
+        font-size: 14px;
+    }
+
+    .usuario-sesion span {
+        color: #f1dada;
+    }
+
+    .navbar-tienda .btn-cerrar-sesion {
+        width: auto;
+        padding: 8px 14px;
+        border: 1px solid #fff;
+        background: transparent;
+        white-space: nowrap;
+    }
+
+    .navbar-tienda .btn-cerrar-sesion:hover {
+        background: #fff;
+        color: #651010;
+    }
+
+    @media (max-width: 600px) {
+        .navbar-tienda {
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 15px;
+        }
+
+        .nav-marca {
+            flex: 1;
+        }
+
+        .usuario-sesion {
+            order: 2;
+            max-width: 180px;
+        }
+
+        .nav-enlaces {
+            order: 3;
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    header {
+        background: #911111;
+        color: rgb(255, 255, 255);
+        text-align: center;
+        padding: 25px;
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 32px;
+    }
+
+    header p {
+        color: #fefefe;
+    }
+
+    .contenedor {
+        max-width: 1100px;
+        margin: 35px auto;
+        padding: 15px;
+    }
+
+    .libros {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 25px;
+    }
+
+    .libro {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: 0.3s;
+    }
+
+    .libro:hover {
+        transform: translateY(-5px);
+    }
+
+    .libro img {
+        width: 100%;
+        height: 230px;
+        object-fit: contain;
+        border-radius: 8px;
+    }
+
+    .libro h3 {
+        font-size: 17px;
+        min-height: 40px;
+    }
+
+    .precio {
+        color: #96bd0c;
+        font-size: 21px;
+        font-weight: bold;
+    }
+
+    button {
+        background: #681111;
+        color: white;
+        border: none;
+        padding: 11px 18px;
+        border-radius: 7px;
+        cursor: pointer;
+        width: 100%;
+        font-size: 15px;
+    }
+
+    button:hover {
+        background: #bd0b0b;
+    }
+
+    .carrito {
+        background: rgb(138, 136, 134);
+        padding: 20px;
+        margin-top: 35px;
+        border-radius: 12px;
+    }
+
+    .carrito h2 {
+        color: #000000;
+    }
+
+    #lista {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+    }
+
+    .item-carrito {
+        display: grid;
+        grid-template-columns: minmax(180px, 1fr) auto auto auto;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .nombre-producto {
+        font-weight: bold;
+    }
+
+    .controles-cantidad {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .controles-cantidad button {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        font-size: 20px;
+    }
+
+    .cantidad {
+        min-width: 24px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .btn-eliminar {
+        width: auto;
+        background: #b91c1c;
+        white-space: nowrap;
+    }
+
+    .btn-eliminar:hover {
+        background: #801010;
+    }
+
+    .carrito-vacio {
+        padding: 15px;
+        text-align: center;
+        color: #555;
+    }
+
+    .btn-comprar {
+        max-width: 220px;
+        margin: 10px auto 0;
+        background: #287a34;
+        font-weight: bold;
+    }
+
+    .btn-comprar:hover {
+        background: #1f6029;
+    }
+
+    .btn-comprar:disabled {
+        background: #999;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 700px) {
+        .item-carrito {
+            grid-template-columns: 1fr auto;
+        }
+
+        .controles-cantidad,
+        .btn-eliminar {
+            justify-self: start;
+        }
+    }
+
+    footer {
+        background: #651010;
+        color: rgb(255, 255, 255);
+        text-align: center;
+        padding: 18px;
+        margin-top: 40px;
+    }
