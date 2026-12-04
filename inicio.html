@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>inicio</title>
+    <title>Home</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
     <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous"></script>  
     <link rel="stylesheet" href="estilo.css">
@@ -14,22 +14,22 @@
 <nav class="navbar-tienda" aria-label="Navegación principal">
     <a class="nav-marca" href="#inicio">CBTIS 272</a>
     <div class="nav-enlaces">
-        <a href="#catalogo">Catálogo</a>
-        <a href="#carrito">Carrito</a>
+        <a href="#catalogo">Catalog</a>
+        <a href="#carrito">cart</a>
     </div>
     <div id="usuarioSesion" class="usuario-sesion" aria-live="polite"></div>
-    <button id="btnCerrarSesion" class="btn-cerrar-sesion" type="button">Cerrar sesión</button>
+    <button id="btnCerrarSesion" class="btn-cerrar-sesion" type="button">Log out</button>
 </nav>
 
 <header id="inicio">
     <h1><strong>CBTIS 272</strong></h1>
-    <h2><strong>¡Bienvenido a nuestra tienda de libros!</strong></h2>
+    <h2><strong>¡Welcome to our bookstore!</strong></h2>
     <h2>"5to Semestre"</h2>
 </header>
 <!--Contenedores en donde van los libros-->
 <div class="contenedor">
 
-    <h1 id="catalogo">Catálogo de Libros</h1>
+    <h1 id="catalogo">Book catalog</h1>
 
     <div class="libros">
 
@@ -38,50 +38,50 @@
             <h3>Temas Selectivos de matematicas 2</h3>
             <div class="precio">
                 $240</div>
-            <button onclick="agregar('Temas Selectivos de matematicas 2', 240)">Agregar al carrito</button>
+            <button onclick="agregar('Temas Selectivos de matematicas 2', 240)">Add to cart</button>
         </div>
 
         <div class="libro">
             <img src="c:\Users\2APV\Downloads\ingles 2.webp" alt="Boarding pass">
             <h3>Ingles 5</h3>
             <div class="precio">$240</div>
-            <button onclick="agregar('Ingles 5', 240)">Agregar al carrito</button>
+            <button onclick="agregar('Ingles 5', 240)">Add to cart</button>
         </div>
 
         <div class="libro">
             <img src="c:\Users\2APV\Downloads\conciencia historia2.jpg" alt="Conciencia historica 2">
             <h3>Conciencia histórica 2</h3>
             <div class="precio">$240</div>
-            <button onclick="agregar('Conciencia histórica 2', 240)">Agregar al carrito</button>
+            <button onclick="agregar('Conciencia histórica 2', 240)">Add to cart</button>
         </div>
 
         <div class="libro">
             <img src="c:\Users\2APV\Downloads\La energia 2.jpg" alt="La energia en los procesos de la vida diaria">
             <h3>la energia en los procesos de la vida diaria</h3>
             <div class="precio">$240</div>
-            <button onclick="agregar('La energia en los procesos de la vida diaria', 240   )">Agregar al carrito</button>
+            <button onclick="agregar('La energia en los procesos de la vida diaria', 240   )">Add to cart</button>
         </div>
 
         <div class="libro">
             <img src="c:\Users\2APV\Downloads\aplicaciones_administracion.png" alt="La aplicaciones de la administracion ">
             <h3>La aplicaciones de la administracion </h3>
             <div class="precio">$240</div>
-            <button onclick="agregar('La aplicaciones de la administracion ', 240   )">Agregar al carrito</button>
+            <button onclick="agregar('La aplicaciones de la administracion ', 240   )">Add to cart</button>
         </div>
 
     </div>
 <--El carrito de compras-->
     <div class="carrito" id="carrito">
-        <h2> Mi carrito de compras</h2>
+        <h2> My shopping cart </h2>
         <ul id="lista"></ul>
         <h3>Total: $<span id="total">0</span>.00</h3>
-        <button id="btnComprar" class="btn-comprar" type="button" disabled>Comprar</button>
+        <button id="btnComprar" class="btn-comprar" type="button" disabled>Checkout</button>
     </div>
 
 </div>
 <!--El pie de la pagina-->
 <footer>
-    <p>© 2026 Libros | Sor Juana Inés de la Cruz "cbtis272"</p>
+    <p>© 2026 books| Sor Juana Inés de la Cruz "cbtis272"</p>
 </footer>
 <!--Mostrando las funciones de la pagina-->
 <script>
@@ -93,7 +93,7 @@
     const btnCerrarSesion = document.getElementById("btnCerrarSesion");
     const usuarioSesion = document.getElementById("usuarioSesion");
 
-    const especialidades = {
+    const especialidades = {s
         computacion: "Programación",
         electronica: "Ventas",
         mecanica: "Alimentos y Bebidas"
