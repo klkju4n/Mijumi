@@ -1,3 +1,4 @@
+//agarra lo que escribiste , lo compara con los usuarios guardados en el navegador, y si coinciden te dejan entrar a inicio.html,si no te dice que esta mal.//
 const formulario = document.getElementById('login-form');
 
 formulario.addEventListener('submit', function(event) {
