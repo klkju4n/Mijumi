@@ -1,4 +1,4 @@
-#este codigo agarra todos los datos del formulario revisa que las contraseñas coincidan y tengan 8 caracteres, luego busca en el localstorage si ya existe un usuario con ese numero de controlpara no registarlo 2 veces#
+//este codigo agarra todos los datos del formulario revisa que las contraseñas coincidan y tengan 8 caracteres, luego busca en el localstorage si ya existe un usuario con ese numero de controlpara no registarlo 2 veces//
 const formularioRegistro = document.getElementById('registroForm');
 const mensajeRegistro = document.getElementById('registroMensaje');
 
