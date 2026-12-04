@@ -1,5 +1,4 @@
-//COMENTARIO DE MILENA//
-//agarra lo que escribiste , lo compara con los usuarios guardados en el navegador, y si coinciden te dejan entrar a inicio.html,si no te dice que esta mal.//
+// Compares the submitted credentials with the users saved in the browser.
 const formulario = document.getElementById('login-form');
 
 formulario.addEventListener('submit', function(event) {
@@ -12,13 +11,13 @@ formulario.addEventListener('submit', function(event) {
   try {
     usuarios = JSON.parse(localStorage.getItem("usuario") || "[]");
   } catch (error) {
-    console.error("No se pudieron leer los usuarios guardados.", error);
-    alert("No se pudieron leer los registros guardados.");
+    console.error("The saved users could not be read.", error);
+    alert("The saved registration data could not be read.");
     return;
   }
 
   if (!Array.isArray(usuarios)) {
-    alert("Los datos de usuarios guardados no tienen el formato esperado.");
+    alert("The saved user data has an unexpected format.");
     return;
   }
 
@@ -27,11 +26,11 @@ formulario.addEventListener('submit', function(event) {
   );
 
   if (!usuario) {
-    alert("Número de control o contraseña incorrectos.");
+    alert("Incorrect student ID or password.");
     return;
   }
 
   sessionStorage.setItem("Usuario Activo", usuario.control);
-  alert(`¡Bienvenido, ${usuario.nombre}!`);
+  alert(`Welcome, ${usuario.nombre}!`);
   window.location.href = "inicio.html";
 });
