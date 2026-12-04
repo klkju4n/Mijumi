@@ -1,4 +1,4 @@
-//este codigo agarra todos los datos del formulario revisa que las contraseñas coincidan y tengan 8 caracteres, luego busca en el localstorage si ya existe un usuario con ese numero de controlpara no registarlo 2 veces//
+//cOMENTARIO DE Juan, esta aprte del codigo agarra todos los datos del formulario revisa que las contraseñas coincidan y tengan 8 caracteres, luego busca en el localstorage si ya existe un usuario con ese numero de controlpara no registarlo 2 veces//
 const formularioRegistro = document.getElementById('registroForm');
 const mensajeRegistro = document.getElementById('registroMensaje');
 
@@ -29,7 +29,7 @@ formularioRegistro.addEventListener('submit', function(event) {
 
   let usuarios;
   try {
-    usuarios = JSON.parse(localStorage.getItem("usuario") || "[]");
+    usuarios = JSON.parse(localStorage.getItem("usuario") || "[]"); 
   } catch (error) {
     console.error("No se pudieron leer los usuarios guardados.", error);
     mostrarMensaje("No se pudieron leer los registros guardados. Revisa los datos del navegador.", false);
@@ -40,7 +40,7 @@ formularioRegistro.addEventListener('submit', function(event) {
     mostrarMensaje("Los datos de usuarios guardados no tienen el formato esperado.", false);
     return;
   }
-
+//Aqui en esta funcion hace verificar que los datos esten puestos//
   const existeUsuario = usuarios.some(usuario => usuario.control === control);
 
   if (existeUsuario) {
@@ -59,7 +59,7 @@ formularioRegistro.addEventListener('submit', function(event) {
     turno,
     especialidad
   };
-
+//Ya aqui ya es la parte en donde te alerta si pudiste entrar o no//
   usuarios.push(nuevoUsuario);
   try {
     localStorage.setItem("usuario", JSON.stringify(usuarios));
